@@ -24,13 +24,15 @@ public class ABNFPrinter implements GrammarPrinter {
 
     @Override
     public @NotNull String optToString(final @NotNull OptionalRule rule) {
-        return "[" + ruleToString(rule.getRule()) + "]";
+        return "[ " + ruleToString(rule.getRule()) + " ]";
     }
 
     @Override
     public @NotNull String strTermToString(final @NotNull StringTerm rule) {
-        if (rule.isCaseInsensitive()) return '"' + escape(rule.getString(), '"') + '"';
-        return "%s\"" + escape(rule.getString(), '"') + '"';
+        var sb = new StringBuilder();
+        if (!rule.isCaseInsensitive()) sb.append('%').append('s');
+        sb.append('"').append(escape(rule.getString(), '"')).append('"');
+        return sb.toString();
     }
 
     @Override

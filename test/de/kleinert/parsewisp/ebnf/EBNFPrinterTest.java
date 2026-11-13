@@ -103,7 +103,7 @@ class EBNFPrinterTest {
     @Test
     void zeroOrMoreToString() {
         var opts = new EBNF.EBNFOptions(null, null, true, false, true, null);
-        var p = EBNF.parser("S = [ \"a\" ] ;", opts);
+        var p = EBNF.parser("S = { \"a\" } ;", opts);
         var text = p.show();
         var p2 = EBNF.parser(text);
         Assertions.assertEquals(p.grammar(), p2.grammar());

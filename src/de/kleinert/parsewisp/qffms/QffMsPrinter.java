@@ -70,9 +70,4 @@ public class QffMsPrinter implements GrammarPrinter {
     public @NotNull String regexpToString(@NotNull RegexTerm rule) {
         return "´" + this.escape(rule.getRegexp().pattern(), '´') + "´";
     }
-
-    @Override
-    public @NotNull String strTermToString(@NotNull StringTerm rule) {
-        return "´" + this.escape(rule.getString(), '"') + "´";
-    }
 }

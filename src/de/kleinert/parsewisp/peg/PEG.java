@@ -44,8 +44,10 @@ public class PEG {
     public static final class PEGOptions extends ParserCreationOptions {
         final boolean tryTurnCharClassesIntoPatterns;
 
-        public PEGOptions(final @Nullable Parser whitespaceParser, final @Nullable Sym startProduction, final boolean tryTurnCharClassesIntoPatterns) {
-            super(whitespaceParser, startProduction, RedefinitionOption.defaultOption, true, GrammarPrinter.getDefault());
+        public PEGOptions(final @Nullable Parser whitespaceParser,
+                          final @Nullable Sym startProduction,
+                          final boolean tryTurnCharClassesIntoPatterns) {
+            super(whitespaceParser, startProduction, RedefinitionOption.defaultOption, true, new PEGPrinter());
             this.tryTurnCharClassesIntoPatterns = tryTurnCharClassesIntoPatterns;
         }
 
@@ -211,7 +213,7 @@ public class PEG {
                 return regex(Pattern.compile(sb.toString()));
             }
 
-            return alt(rules);
+            return ordAlt(rules);
         }
 
         private @NotNull ValueRangeTerm range(final @NotNull List<Object> c) {
