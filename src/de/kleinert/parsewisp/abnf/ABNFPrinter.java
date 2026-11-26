@@ -44,4 +44,23 @@ public class ABNFPrinter implements GrammarPrinter {
     public @NotNull String epsToString(final @NotNull EpsilonTerm rule) {
         return "\"\"";
     }
+
+    @Override
+    public @NotNull String repToString(@NotNull VariableRepetitionRule rule) {
+        var m = rule.getMin();
+        var n = rule.getMax();
+
+        var sb = new StringBuilder();
+
+        if (m == n) sb.append(n);
+        else {
+            if (m != 0) sb.append(m);
+            sb.append('*');
+            if (n < Integer.MAX_VALUE) sb.append(n);
+        }
+        sb.append(' ');
+        sb.append(parens(rule, rule.getRule()));
+
+        return sb.toString();
+    }
 }

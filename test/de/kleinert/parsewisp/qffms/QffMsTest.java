@@ -34,7 +34,6 @@ public class QffMsTest {
                 S = ('\\uD83D\\uDD46'..'\\uD83D\\uDD47')
                 """;
         var p = QffMs.parser(g2);
-        System.out.println(p.show());
         Assertions.assertEquals(PT.create("S", "\uD83D\uDD46"), p.parse("\uD83D\uDD46"));
         Assertions.assertEquals(PT.create("S", "\uD83D\uDD47"), p.parse("\uD83D\uDD47"));
 

@@ -223,24 +223,25 @@ public final class ABNF {
                 var lhs = prod.getKey().isHiddenInResult() ? prod.getValue().mergeToTop() : prod.getValue();
                 addProduction(prod.getKey().getKeyword(), lhs);
             }
-            var CRLF = regex("\\u000D\\u000A");
-            var WSP = regex(Pattern.compile("[\\u0020\\u0009]"));
-            addProduction(Sym.sym("ALPHA"), regex(Pattern.compile("[a-zA-Z]")));
-            addProduction(Sym.sym("BIT"), regex(Pattern.compile("[01]")));
-            addProduction(Sym.sym("CHAR"), regex(Pattern.compile("[\\u0001-\\u007F]")));
-            addProduction(Sym.sym("CR"), regex("\\u000D"));
-            addProduction(Sym.sym("CRLF"), CRLF);
-            addProduction(Sym.sym("CTL"), regex(Pattern.compile("[\\u0000-\\u001F|\\u007F]")));
-            addProduction(Sym.sym("DIGIT"), regex(Pattern.compile("[0-9]")));
+            addProduction(Sym.sym("ALPHA"), alt(numVal('a','z'), numVal('A','Z')));
+            addProduction(Sym.sym("BIT"), numVal('0','1'));
+            addProduction(Sym.sym("CHAR"), numVal(1, 0x7F));
+            addProduction(Sym.sym("CR"), numVal('\r'));
+            addProduction(Sym.sym("CRLF"), stringCI("\r\n"));
+            addProduction(Sym.sym("CTL"), alt(numVal(0, 0x1F), numVal(0x7F)));
+            addProduction(Sym.sym("DIGIT"), numVal('0', '9'));
             addProduction(Sym.sym("DQUOTE"), stringCI("\""));
-            addProduction(Sym.sym("HEXDIG"), regex(Pattern.compile("[0-9a-fA-F]")));
-            addProduction(Sym.sym("HTAB"), regex(Pattern.compile("\\u0009")));
-            addProduction(Sym.sym("LF"), regex(Pattern.compile("\\u000A")));
-            addProduction(Sym.sym("LWSP"), regex(Pattern.compile("([\\u0020\\u0009]|\\u000D\\u000A[\\u0020\\u0009])?")));
-            addProduction(Sym.sym("OCTET"), regex(Pattern.compile("[\\u0000-\\u00FF]")));
+            addProduction(Sym.sym("HEXDIG"), alt(numVal('a','z'), numVal('A','Z'), numVal('0','9')));
+            addProduction(Sym.sym("HTAB"), numVal(9));
+            addProduction(Sym.sym("LF"), numVal('\n'));
+            addProduction(Sym.sym("LWSP"), alt(
+                            oneOf(" \t"),
+                            stringCI("\r\n "),
+                            stringCI("\r\n\t")));
+            addProduction(Sym.sym("OCTET"), numVal(0, 0xFF));
             addProduction(Sym.sym("SP"), stringCI(" "));
-            addProduction(Sym.sym("VCHAR"), regex(Pattern.compile("[\\u0021-\\u007E]")));
-            addProduction(Sym.sym("WSP"), WSP);
+            addProduction(Sym.sym("VCHAR"), numVal(0x21, 0x7E));
+            addProduction(Sym.sym("WSP"), oneOf(" \t"));
             return build();
         }
 
@@ -255,8 +256,12 @@ public final class ABNF {
         private Rule numValHelper(final @NotNull String digitStr, int radix) {
             var minusIndex = digitStr.indexOf('-');
             if (minusIndex < 0) {
+                if (!digitStr.contains (".")) {
+                    return numVal(Integer.parseInt(digitStr, radix));
+                }
                 var sb = new StringBuilder();
-                for (String part : digitStr.split("\\.")) {
+                var parts = digitStr.split("\\.");
+                for (String part : parts) {
                     sb.appendCodePoint(Integer.parseInt(part, radix));
                 }
                 return stringCI(sb.toString());
@@ -443,15 +448,15 @@ public final class ABNF {
             // char-val       =  #"(%[is])?\\\"[^\\\"\\\\]*(?:\\\\.[^\\\"\\\\]*)*\\\"";
             addProduction(
                     charVal.getKeyword(),
-                    concatNoEpsilonMoreThan1(List.of(
+                    catUnsafe(List.of(
                             regex("(%[is])?(?x) # String prefix"),
                             regex("\\\"[^\\\"\\\\]*(?:\\\\.[^\\\"\\\\]*)*\\\"(?x) # String"))));
 
             // regexp = #'[^'\\\\]*(?:\\\\.[^'\\\\]*)*' / #\\\"[^\\\"\\\\]*(?:\\\\.[^\\\"\\\\]*)*\\\"
             final @NotNull Rule rulesRule =
-                    alternationGuaranteeDistinctAndNotEmpty(
-                            List.of(regex("#'[^'\\\\]*(?:\\\\.[^'\\\\]*)*'(?x) # Regex"),
-                                    regex("#\\\"[^\\\"\\\\]*(?:\\\\.[^\\\"\\\\]*)*\\\"(?x) # Regex")));
+                    alt(List.of(
+                            regex("#'[^'\\\\]*(?:\\\\.[^'\\\\]*)*'(?x) # Regex"),
+                            regex("#\\\"[^\\\"\\\\]*(?:\\\\.[^\\\"\\\\]*)*\\\"(?x) # Regex")));
             addProduction(
                     regexp.getKeyword(),
                     rulesRule);
